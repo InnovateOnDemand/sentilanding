@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senti FI - Retention Engineering</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bakbak+One&family=Work+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Geist Font (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/geist@1.0.0/dist/fonts/geist-sans/style.css" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+
+    <!-- Tailwind Config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // Enable class-based dark mode
+            theme: {
+                extend: {
+                    fontFamily: {
+                        bakbak: ['"Bakbak One"', 'sans-serif'],
+                        geist: ['"Geist Sans"', 'sans-serif'],
+                        work: ['"Work Sans"', 'sans-serif']
+                    },
+                    colors: {
+                        primary: '#F9BA3D',
+                        secondary: '#ED815B',
+                        accent: '#E2647B',
+                        deep: '#4D2C9E',
+                        bgBase: '#191919',
+                        bgSec: '#15171e',
+                        bgTert: '#1c1e26',
+                        bgDarker: '#111111',
+                        // Light mode equivalents (Optimized for contrast)
+                        lightBase: '#F3F4F6', // Gray 100
+                        lightSec: '#FFFFFF', // White
+                        lightTert: '#E5E7EB'  // Gray 200 (Darker for contrast)
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        float: 'float 6s ease-in-out infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                        'blob': 'blob 7s infinite',
+                        'pan': 'pan 20s linear infinite'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' }
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' }
+                        },
+                        pan: {
+                            '0%': { backgroundPosition: '0% 0%' },
+                            '100%': { backgroundPosition: '100% 100%' }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        /* Base Styles */
+        html,
+        body {
+            overflow-x: hidden;
+        }
+
+        /* Logo SVG theming */
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            color: #111111;
+        }
+        html.dark .logo {
+            color: #ffffff;
+        }
+        .logo svg {
+            width: 100px;
+            height: 100px;
+            display: block;
+            fill: currentColor;
+        }
+        .loader-logo {
+            color: #111111;
+        }
+        html.dark .loader-logo {
+            color: #ffffff;
+        }
+        .loader-logo svg {
+            width: 48px;
+            height: 48px;
+            display: block;
+            fill: currentColor;
+        }
+
+        /* Active nav link */
+        .nav-active {
+            color: #F9BA3D !important;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #191919; }
+        .dark ::-webkit-scrollbar-track { background: #191919; }
+        /* Light mode scrollbar track */
+        html:not(.dark) ::-webkit-scrollbar-track { background: #E5E7EB; }
+        
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #333; }
+        html:not(.dark) ::-webkit-scrollbar-thumb { background: #9CA3AF; }
+        html:not(.dark) ::-webkit-scrollbar-thumb:hover { background: #6B7280; }
+
+        /* Text Gradients */
+        .text-gradient-1 {
+            background-image: linear-gradient(95.874deg, rgb(249, 186, 61) 4.592%, rgb(237, 129, 91) 13.518%, rgb(226, 100, 123) 36.353%, rgb(77, 44, 158) 77.299%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-2 {
+            background-image: linear-gradient(119.174deg, rgb(249, 186, 61) 6.5914%, rgb(237, 129, 91) 29.565%, rgb(226, 100, 123) 75.013%, rgb(77, 44, 158) 110.47%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Glassmorphism */
+        .glass-nav {
+            backdrop-filter: blur(12px);
+        }
+
+        /* Background Blobs */
+        .blob {
+            position: absolute;
+            filter: blur(120px);
+            z-index: 0;
+            opacity: 0.15;
+        }
+
+        /* Network Background Pattern - Enhanced */
+        .network-bg {
+            background-image: radial-gradient(circle, rgba(255,255,255,0.2) 2px, transparent 2px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+        }
+        /* Light mode network bg adjustment */
+        html:not(.dark) .network-bg {
+            background-image: radial-gradient(circle, rgba(0,0,0,0.2) 2px, transparent 2px);
+        }
+
+        /* Text Glow Effect for Catchy Text */
+        .text-glow {
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+        html:not(.dark) .text-glow {
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Typewriter Animation */
+        .typewriter-effect {
+            display: inline-block;
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 4px solid #F9BA3D; /* Cursor */
+            width: 0; /* Starts hidden */
+            vertical-align: bottom;
+        }
+
+        .reveal.active .typewriter-effect {
+            animation: 
+                typing 3.5s steps(40, end) forwards, 
+                blink-caret 0.75s step-end infinite;
+            animation-delay: 0.2s;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #F9BA3D; }
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+            animation: loader-fade 2.3s ease forwards;
+        }
+        @keyframes loader-fade {
+            0% { opacity: 1; visibility: visible; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        .spinner-ring {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top-color: #F9BA3D; border-right-color: #ED815B;
+            border-bottom-color: #E2647B; border-left-color: #4D2C9E;
+            animation: spin 1.5s linear infinite;
+        }
+
+        /* Gradient Border Button */
+        .btn-gradient-border {
+            position: relative;
+            background-clip: padding-box, border-box;
+            background-origin: padding-box, border-box;
+            border: 2px solid transparent; /* Essential for the clip to work */
+            transition: all 0.4s ease;
+            /* Light Mode Default: White BG, Dark Text */
+            background-image: linear-gradient(#FFFFFF, #FFFFFF), linear-gradient(95deg, #F9BA3D, #ED815B, #E2647B, #4D2C9E);
+            color: #111827; 
+        }
+        
+        .dark .btn-gradient-border {
+            /* Dark Mode: Dark BG, White Text */
+            background-image: linear-gradient(#191919, #191919), linear-gradient(95deg, #F9BA3D, #ED815B, #E2647B, #4D2C9E);
+            color: white;
+        }
+
+        .btn-gradient-border:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(237, 129, 91, 0.4);
+            background-image: linear-gradient(#252525, #252525), linear-gradient(95deg, #F9BA3D, #ED815B, #E2647B, #4D2C9E);
+        }
+        
+        html:not(.dark) .btn-gradient-border:hover {
+             background-image: linear-gradient(#f3f4f6, #f3f4f6), linear-gradient(95deg, #F9BA3D, #ED815B, #E2647B, #4D2C9E);
+        }
+        
+        .dark .btn-gradient-border:hover {
+             background-image: linear-gradient(#252525, #252525), linear-gradient(95deg, #F9BA3D, #ED815B, #E2647B, #4D2C9E);
+        }
+        
+        /* Problem Card (Auto Animation ONLY - No Hover) */
+        .problem-card {
+            border: 1px solid transparent; 
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        .problem-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(249, 186, 61, 0.1), rgba(77, 44, 158, 0.1));
+            opacity: 0; transition: opacity 0.6s ease;
+        }
+        
+        /* Only active-card class triggers the effect, NOT :hover */
+        .problem-card.active-card {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3); /* Dark mode default */
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+        /* Light mode active card override */
+        html:not(.dark) .problem-card.active-card {
+            border-color: rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+            background: white;
+        }
+        
+        .problem-card.active-card::before { opacity: 1; }
+        
+        .problem-card.active-card .icon-box {
+            background: linear-gradient(135deg, #F9BA3D, #E2647B);
+            color: black;
+            transform: scale(1.1) rotate(5deg);
+        }
+        .icon-box { transition: all 0.6s ease; }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- CAR THEMED TOGGLE --- */
+        .theme-toggle-track {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            border-radius: 999px;
+            background-color: #D1D5DB; /* Light mode track (darker gray for contrast) */
+            transition: background-color 0.5s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .dark .theme-toggle-track {
+            background-color: #374151; /* Dark mode track */
+        }
+
+        .theme-toggle-car {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        
+        .dark .theme-toggle-car {
+            transform: translateX(30px);
+            background: #1f2937;
+            border: 1px solid #4b5563;
+        }
+
+        /* Icons inside toggle */
+        .toggle-icon {
+            font-size: 12px;
+            transition: opacity 0.3s;
+        }
+        .sun-icon { color: #F9BA3D; opacity: 1; }
+        .moon-icon { color: #F9BA3D; opacity: 0; position: absolute; }
+        
+        .dark .sun-icon { opacity: 0; }
+        .dark .moon-icon { opacity: 1; }
+
+    </style>
+</head>
+<body class="bg-lightBase dark:bg-bgBase text-gray-900 dark:text-white transition-colors duration-300">
+
+    <!-- LOADER -->
+    <div id="loader" class="bg-lightBase dark:bg-bgBase">
+        <div class="flex flex-col items-center">
+            <div class="spinner-ring"></div>
+            <div class="absolute flex items-center justify-center text-gray-800 dark:text-white/80 text-2xl animate-pulse loader-logo" style="width: 80px; height: 80px;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1366 1366" role="img" aria-hidden="true">
+                    <path d="M1079.7,423.3c101.8,105.7,90.9,276-25.4,366.1-49.5,38.4-115,56.1-177.3,46.9-15-13.8-29-28.7-43.7-42.7-.7-.6-7.7-5.7-6.5-6.8,16.4,6.4,33.6,11,51.1,13,157.4,18.1,276-140.7,213.5-286.9-54.1-126.3-215.8-167.9-323.3-80.3-55.8,45.5-80.1,111.6-77.3,182.9.1,3.8,1.4,8.6,1.4,12.3s0,1.1-1.4,1c-5.1-14.7-12.1-29.2-13.1-44.9-4.1-66,25.2-130,73.5-173.7,94.9-85.8,240.4-78.2,328.4,13.1Z"/>
+                    <path d="M540.6,578l-.3,1.4c-14.7-5.5-30.4-10.1-46.1-12.3-177.3-24.4-303,172.4-201.3,321.4,93.3,136.6,301.8,117,366.1-35.9,16.6-39.5,16.7-67.8,15.8-109.8,0-1-.3-1.7,1.1-2,9,20.9,13.4,41.3,12.4,64.2-5.2,121.9-115.6,214.6-235.2,211-145.1-4.3-249.6-127.6-235.1-271.5,13.5-134,137.8-233.6,272-214.3,16.5,15.3,32.3,31.4,48.5,46.9.6.6,1.3.9,2.1,1Z"/>
+                    <path d="M631.2,643.5c-25.3-26.3-50.7-52.2-77.2-77.3-10.5-9.9-21.7-19.3-31.9-29.5,54.2,15.4,96.5,55.7,134.2,95.4,24.4,25.7,47.4,52.8,71.5,78.9l1.6-.3v-83.4s28.8,0,28.8,0v117.7c27.3,29.1,56.6,56.5,85.8,83.7-.5.9-1.8,0-2.5-.2-69.5-21-123.2-87.2-170.1-139.5-2.5-2.8-6.1-8.4-8.5-10.5s-1.1-.5-2.1-.5v87.2h-29.5v-121.8Z"/>
+                    <path d="M591.4,627.4v25.4h-64.2l-1,1v25.4c0,.1,1.6,1.7,1.7,1.7h57.3v23.7l-1,1h-57.3l-.7,32.6,1.4,2.1,65.9-.4v25.4l-96.1-.3v-137.6h94Z"/>
+                    <path d="M369.4,733.5c1.2-1.2,7.6-8.6,8.8-8.5,10.7,12.6,28.4,22.3,45.1,16.2s13.7-20.2,2.8-27.2c-20.1-12.9-54.1-9.1-60.4-40.5-10.5-52.5,67.4-63,91-26l-17.4,17.6c-7.3-9.9-20.3-15.9-32.8-14.2-8.5,1.2-14.9,7.4-12.6,16.3,2.7,10.1,28.1,15,37.1,18.5,16.7,6.5,29.9,16.7,31.2,36.1,2.8,41.8-44.3,54.4-76.9,41.1-5.9-2.4-23.8-13.2-25.3-19.4-.5-2.3,7.4-8.2,9.3-10Z"/>
+                    <polygon points="905.8 652.8 861.5 652.8 860.1 765.3 831.7 765.3 831.7 653.8 830.6 652.8 787.7 652.8 787.7 628.4 788.7 627.4 904.8 627.4 905.8 628.4 905.8 652.8"/>
+                    <rect x="936" y="627.4" width="29.5" height="138"/>
+                </svg>
+            </div>
+            <p class="mt-6 text-sm font-bakbak uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400 animate-pulse">Loading Senti FI</p>
+        </div>
+    </div>
+
+    <!-- CONTACT MODAL -->
+    <div id="contact-modal" class="fixed inset-0 z-[100] hidden items-center justify-center ">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm modal-overlay transition-opacity duration-500 opacity-0"></div>
+        <div class="modal-container relative bg-white dark:bg-[#1c1e26] border border-gray-200 overflow-hidden dark:border-white/10 w-[95%] max-w-5xl rounded-[2.5rem] shadow-2xl transform scale-95 opacity-0 transition-all duration-500 overflow-hidden flex flex-col md:flex-row max-h-[90vh] overflow-y-auto md:overflow-hidden">
+            
+            <button class="absolute top-6 right-6 md:top-8 md:right-8 text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors z-20 close-modal-btn bg-gray-100 dark:bg-black/20 hover:bg-gray-200 dark:hover:bg-black/50 w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+
+            <!-- Left Side -->
+            <div class="w-full md:w-2/5 bg-gradient-to-br from-gray-100 to-white dark:from-[#20222a] dark:to-[#15171e] p-8 md:p-12 flex flex-col justify-between relative overflow-hidden min-h-[300px]">
+                <div class="absolute top-[-20%] left-[-20%] w-[150%] h-[100%] bg-gradient-to-br from-primary/10 to-deep/10 rounded-full blur-[80px] pointer-events-none"></div>
+                <div class="relative z-10">
+                    <h3 class="font-bakbak text-3xl md:text-4xl uppercase mb-3 text-gray-900 dark:text-white leading-none">Let's Talk<br><span class="text-gradient-1">Growth</span></h3>
+                    <p class="font-geist text-gray-600 dark:text-gray-400 font-light mb-10 text-lg">Ready to turn dormant data into active profit?</p>
+                    <div class="space-y-8">
+                        <div class="flex items-center gap-5 group cursor-pointer">
+                            <div class="w-12 h-12 rounded-2xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/5 flex items-center justify-center text-primary text-xl group-hover:bg-primary group-hover:text-black transition-all duration-300 shadow-md dark:shadow-none">
+                                <i class="fas fa-phone-alt"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-500 uppercase tracking-[0.2em] font-bold mb-1">Direct Line</p>
+                                <p class="text-gray-900 dark:text-white font-geist text-lg group-hover:text-primary transition-colors">+1 (555) 123-4567</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-5 group cursor-pointer">
+                            <div class="w-12 h-12 rounded-2xl bg-white dark:bg-white/5 border border-gray-200 dark:border-white/5 flex items-center justify-center text-secondary text-xl group-hover:bg-secondary group-hover:text-black transition-all duration-300 shadow-md dark:shadow-none">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-500 uppercase tracking-[0.2em] font-bold mb-1">Email Us</p>
+                                <p class="text-gray-900 dark:text-white font-geist text-lg group-hover:text-secondary transition-colors">growth@sentifi.com</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side Form -->
+            <div class="w-full md:w-3/5 p-8 md:p-12 bg-white dark:bg-[#1c1e26] relative">
+                <form id="contact-form" action="https://formspree.io/f/xnjvarde" method="POST" class="space-y-8 h-full flex flex-col justify-center" data-state="idle">
+                    <div id="form-fields" class="space-y-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="relative group">
+                                <input type="text" id="name" name="name" required class="block py-2.5 px-0 w-full text-lg text-gray-900 dark:text-white bg-transparent border-0 border-b-2 border-gray-300 dark:border-gray-700 appearance-none focus:outline-none focus:border-primary peer transition-colors" placeholder=" " />
+                                <label for="name" class="peer-focus:font-medium absolute text-sm text-gray-500 duration-300 transform -translate-y-6 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-primary peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Full Name</label>
+                            </div>
+                            <div class="relative group">
+                                <input type="email" id="email" name="email" required class="block py-2.5 px-0 w-full text-lg text-gray-900 dark:text-white bg-transparent border-0 border-b-2 border-gray-300 dark:border-gray-700 appearance-none focus:outline-none focus:border-primary peer transition-colors" placeholder=" " />
+                                <label for="email" class="peer-focus:font-medium absolute text-sm text-gray-500 duration-300 transform -translate-y-6 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-primary peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Work Email</label>
+                            </div>
+                        </div>
+                        <div class="relative group">
+                            <textarea id="message" name="message" rows="3" class="block py-2.5 px-0 w-full text-lg text-gray-900 dark:text-white bg-transparent border-0 border-b-2 border-gray-300 dark:border-gray-700 appearance-none focus:outline-none focus:border-primary peer transition-colors resize-none" placeholder=" "></textarea>
+                            <label for="message" class="peer-focus:font-medium absolute text-sm text-gray-500 duration-300 transform -translate-y-6 scale-75 top-3 z-10 pointer-events-none origin-[0] peer-focus:left-0 peer-focus:text-primary peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">How can we optimize your retention?</label>
+                        </div>
+                    </div>
+                    <input type="hidden" name="_subject" value="New Senti FI contact request" />
+                    <div id="form-success" class="hidden rounded-2xl border border-green-200 dark:border-green-500/30 bg-green-50 dark:bg-green-500/10 p-6 text-left">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-full bg-green-200 dark:bg-green-500/20 text-green-700 dark:text-green-300 flex items-center justify-center">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div>
+                                <p class="text-green-800 dark:text-green-200 text-lg font-semibold">Message received</p>
+                                <p class="text-green-700 dark:text-green-300 text-sm mt-1">Thanks for reaching out. We’ll get back to you within 24 hours.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="form-status" class="hidden text-sm text-red-600 dark:text-red-400 font-medium"></p>
+                    <div class="pt-4">
+                        <button id="form-submit-btn" type="submit" class="group relative w-full flex justify-center py-4 px-4 border border-transparent text-sm font-bold rounded-full btn-gradient-border overflow-hidden shadow-xl dark:shadow-none">
+                            <span class="relative z-10 flex items-center gap-3 uppercase tracking-wider text-gray-900 dark:text-white">
+                                Send & schedule <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                            </span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Navbar -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 h-[80px] px-6 lg:px-12 bg-white/90 dark:bg-[#191919]/95 border-b border-gray-200 dark:border-white/10 flex items-center">
+        <div class="w-full max-w-[1440px] mx-auto flex justify-between items-center">
+            <a href="#" class="logo transition-colors hover:opacity-80" aria-label="Senti FI">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1366 1366" role="img" aria-hidden="true">
+                    <path d="M1079.7,423.3c101.8,105.7,90.9,276-25.4,366.1-49.5,38.4-115,56.1-177.3,46.9-15-13.8-29-28.7-43.7-42.7-.7-.6-7.7-5.7-6.5-6.8,16.4,6.4,33.6,11,51.1,13,157.4,18.1,276-140.7,213.5-286.9-54.1-126.3-215.8-167.9-323.3-80.3-55.8,45.5-80.1,111.6-77.3,182.9.1,3.8,1.4,8.6,1.4,12.3s0,1.1-1.4,1c-5.1-14.7-12.1-29.2-13.1-44.9-4.1-66,25.2-130,73.5-173.7,94.9-85.8,240.4-78.2,328.4,13.1Z"/>
+                    <path d="M540.6,578l-.3,1.4c-14.7-5.5-30.4-10.1-46.1-12.3-177.3-24.4-303,172.4-201.3,321.4,93.3,136.6,301.8,117,366.1-35.9,16.6-39.5,16.7-67.8,15.8-109.8,0-1-.3-1.7,1.1-2,9,20.9,13.4,41.3,12.4,64.2-5.2,121.9-115.6,214.6-235.2,211-145.1-4.3-249.6-127.6-235.1-271.5,13.5-134,137.8-233.6,272-214.3,16.5,15.3,32.3,31.4,48.5,46.9.6.6,1.3.9,2.1,1Z"/>
+                    <path d="M631.2,643.5c-25.3-26.3-50.7-52.2-77.2-77.3-10.5-9.9-21.7-19.3-31.9-29.5,54.2,15.4,96.5,55.7,134.2,95.4,24.4,25.7,47.4,52.8,71.5,78.9l1.6-.3v-83.4s28.8,0,28.8,0v117.7c27.3,29.1,56.6,56.5,85.8,83.7-.5.9-1.8,0-2.5-.2-69.5-21-123.2-87.2-170.1-139.5-2.5-2.8-6.1-8.4-8.5-10.5s-1.1-.5-2.1-.5v87.2h-29.5v-121.8Z"/>
+                    <path d="M591.4,627.4v25.4h-64.2l-1,1v25.4c0,.1,1.6,1.7,1.7,1.7h57.3v23.7l-1,1h-57.3l-.7,32.6,1.4,2.1,65.9-.4v25.4l-96.1-.3v-137.6h94Z"/>
+                    <path d="M369.4,733.5c1.2-1.2,7.6-8.6,8.8-8.5,10.7,12.6,28.4,22.3,45.1,16.2s13.7-20.2,2.8-27.2c-20.1-12.9-54.1-9.1-60.4-40.5-10.5-52.5,67.4-63,91-26l-17.4,17.6c-7.3-9.9-20.3-15.9-32.8-14.2-8.5,1.2-14.9,7.4-12.6,16.3,2.7,10.1,28.1,15,37.1,18.5,16.7,6.5,29.9,16.7,31.2,36.1,2.8,41.8-44.3,54.4-76.9,41.1-5.9-2.4-23.8-13.2-25.3-19.4-.5-2.3,7.4-8.2,9.3-10Z"/>
+                    <polygon points="905.8 652.8 861.5 652.8 860.1 765.3 831.7 765.3 831.7 653.8 830.6 652.8 787.7 652.8 787.7 628.4 788.7 627.4 904.8 627.4 905.8 628.4 905.8 652.8"/>
+                    <rect x="936" y="627.4" width="29.5" height="260"/>
+                </svg>
+            </a>
+            <div class="hidden md:flex space-x-8 items-center">
+                <a href="#hero" class="nav-link text-sm uppercase tracking-widest hover:text-primary transition-colors text-primary font-bold">Home</a>
+                <a href="#stats" class="nav-link text-sm uppercase tracking-widest hover:text-primary transition-colors text-gray-600 dark:text-white">Data</a>
+                <a href="#problem" class="nav-link text-sm uppercase tracking-widest hover:text-primary transition-colors text-gray-600 dark:text-white">Problem</a>
+                <a href="#solution" class="nav-link text-sm uppercase tracking-widest hover:text-primary transition-colors text-gray-600 dark:text-white">Solution</a>
+                <a href="#why" class="nav-link text-sm uppercase tracking-widest hover:text-primary transition-colors text-gray-600 dark:text-white">Why Now</a>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-6">
+                <!-- Theme Toggle -->
+                <div id="theme-toggle" class="theme-toggle-track" title="Toggle Light/Dark Mode">
+                    <div class="theme-toggle-car">
+                        <i class="fas fa-sun toggle-icon sun-icon"></i>
+                        <i class="fas fa-moon toggle-icon moon-icon"></i>
+                    </div>
+                </div>
+
+                <button class="js-open-modal px-6 py-2 rounded-full btn-gradient-border text-sm font-bold uppercase tracking-wider hover:cursor-pointer text-gray-900 dark:text-white">
+                    Book a demo
+                </button>
+            </div>
+
+            <button id="mobile-menu-btn" class="md:hidden text-gray-900 dark:text-white text-2xl">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden absolute top-full left-0 w-full bg-white/95 dark:bg-[#191919]/95 backdrop-blur-xl border-t border-gray-200 dark:border-white/10 p-6 flex-col space-y-6 md:hidden text-center shadow-2xl">
+            <a href="#hero" class="mobile-link text-lg uppercase tracking-widest block hover:text-primary text-gray-900 dark:text-white">Home</a>
+            <a href="#stats" class="mobile-link text-lg uppercase tracking-widest block hover:text-primary text-gray-900 dark:text-white">Data</a>
+            <a href="#problem" class="mobile-link text-lg uppercase tracking-widest block hover:text-primary text-gray-900 dark:text-white">Problem</a>
+            <a href="#solution" class="mobile-link text-lg uppercase tracking-widest block hover:text-primary text-gray-900 dark:text-white">Solution</a>
+            
+            <!-- Mobile Theme Toggle -->
+            <div class="flex justify-center py-2">
+                <div id="mobile-theme-toggle" class="theme-toggle-track">
+                    <div class="theme-toggle-car">
+                        <i class="fas fa-sun toggle-icon sun-icon"></i>
+                        <i class="fas fa-moon toggle-icon moon-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+            <button class="js-open-modal mobile-link px-6 py-3 btn-gradient-border inline-block rounded-full font-bold uppercase w-full text-gray-900 dark:text-white">Book a demo</button>
+        </div>
+    </nav>
+
+    <!-- SECTION 1: HERO -->
+    <section id="hero" class="relative w-full flex flex-col items-center justify-center py-20 bg-lightBase dark:bg-bgBase min-h-screen overflow-hidden">
+        <div class="absolute inset-0 z-0 pointer-events-none">
+            <div class="blob top-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-gradient-to-br from-[#773df9] to-[#5BEDE6] rounded-full animate-pulse-slow"></div>
+            <div class="blob bottom-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-gradient-to-tr from-[#F9BA3D] to-[#E2647B] rounded-full animate-pulse-slow" style="animation-delay: 2s;"></div>
+        </div>
+        <div class="relative z-10 container mx-auto px-6 py-8 flex flex-col items-center justify-center text-center mt-16">
+            <div class="flex flex-col gap-4 reveal max-w-5xl">
+                <div>
+                    <h1 class="font-bakbak text-5xl md:text-5xl lg:text-7xl leading-[0.9] uppercase text-gray-900 dark:text-white">
+                        Sell the car.<br />
+                        <span class="text-gray-900 dark:text-white">Earn trust.</span>
+                    </h1>
+                    <h2 class="font-bakbak text-5xl md:text-5xl lg:text-7xl leading-[0.9] uppercase mt-4 text-gradient-2">
+                        Keep the customer for life.
+                    </h2>
+                </div>
+                <p class="font-geist text-m md:text-xl text-gray-600 dark:text-gray-300 mx-auto max-w-xl font-light tracking-wide leading-relaxed mt-6">
+                    Turning dormant DMS data into active profit with <span class="text-gray-900 dark:text-white font-semibold border-b-2 border-primary">Deep Personal AI Campaigns.</span>
+                </p>
+                <div class="flex gap-4 mt-10 justify-center">
+                    <button class="js-open-modal px-8 py-4 rounded-full font-bold text-sm tracking-widest uppercase btn-gradient-border shadow-[0_0_20px_rgba(249,186,61,0.2)] dark:shadow-[0_0_20px_rgba(255,255,255,0.1)] text-gray-900 dark:text-white hover:cursor-pointer transition-transform hover:scale-105">
+                        Talk to an expert
+                    </button>
+                </div>
+            </div>
+        </div>
+        <a href="#stats" class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce cursor-pointer opacity-70 hover:opacity-100 transition-opacity">
+            <div class="h-12 w-7 border-2 border-gray-400 dark:border-white/30 rounded-full flex justify-center pt-2">
+                <div class="w-1 h-3 bg-gray-400 dark:bg-white rounded-full"></div>
+            </div>
+        </a>
+    </section>
+
+    <!-- SECTION 2: STATS (Floating) -->
+    <section id="stats" class="relative py-20 px-8 md:px-24 w-[95%] max-w-[1440px] mx-auto mb-24 bg-white dark:bg-bgSec overflow-hidden rounded-[3rem] shadow-2xl z-10 border border-gray-200 dark:border-white/5">
+        <div class="container mx-auto relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10">
+                <div class="flex flex-col gap-2 reveal group cursor-default">
+                    <p class="font-work font-bold text-6xl md:text-8xl text-gray-900 dark:text-white tracking-tighter group-hover:scale-105 transition-transform duration-300 origin-left flex items-baseline">
+                        <span class="counter" data-target="12">0</span>M+
+                    </p>
+                    <p class="text-gray-600 dark:text-[#c3c3c3] text-lg font-light tracking-wide border-l-4 border-gray-300 dark:border-gray-700 pl-4 leading-tight">
+                        Vehicle Service Contracts sold through third-party companies in 2024 <span class="text-gray-900 dark:text-white font-medium">(not through dealerships)</span>.
+                    </p>
+                    <div class="h-1.5 w-0 group-hover:w-24 bg-gradient-to-r from-[#F9BA3D] via-[#ED815B] to-[#4D2C9E] mt-2 transition-all duration-700 ease-out"></div>
+                </div>
+                <div class="flex flex-col gap-2 reveal delay-100 group cursor-default">
+                    <p class="font-work font-bold text-6xl md:text-8xl text-gray-900 dark:text-white tracking-tighter group-hover:scale-105 transition-transform duration-300 origin-left flex items-baseline">
+                        <span class="counter" data-target="54">0</span>%
+                    </p>
+                    <p class="text-gray-600 dark:text-[#c3c3c3] text-lg font-light tracking-wide border-l-4 border-gray-300 dark:border-gray-700 pl-4 leading-tight">
+                        Only 54% of customers with vehicles under 4 years old returned to the dealership for service <span class="text-gray-900 dark:text-white font-medium">(down from 72% in 2023)</span>.
+                    </p>
+                    <div class="h-1.5 w-0 group-hover:w-24 bg-gradient-to-r from-[#F9BA3D] via-[#ED815B] to-[#4D2C9E] mt-2 transition-all duration-700 ease-out"></div>
+                </div>
+            </div>
+            
+            <div class="relative border-t border-gray-200 dark:border-white/10 pt-10 reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="font-bakbak text-3xl md:text-5xl uppercase leading-tight mb-2 text-gray-900 dark:text-white">
+                            Customers still want protection — <br/>
+                            <span class="text-gray-400 dark:text-gray-500">just not from the dealer</span>
+                        </h3>
+                    </div>
+                    
+                    <div class="relative flex items-center justify-center">
+                         <div class="flex items-start gap-6 bg-gray-50 dark:bg-white/5 p-6 rounded-2xl border border-gray-200 dark:border-white/5 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors w-full shadow-lg dark:shadow-none">
+                            <div class="text-3xl text-gray-400 dark:text-gray-500">
+                                <i class="fas fa-quote-left"></i>
+                            </div>
+                            <div class="text-xl md:text-2xl text-gray-800 dark:text-white font-light">
+                                <p>This isn’t just lost revenue.</p>
+                                <p class="font-bold text-gradient-2 mt-2">It’s the customer relationship leaving the dealership.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: THE PROBLEM (Redesigned) -->
+    <section id="problem" class="relative py-24 bg-lightTert dark:bg-bgTert overflow-hidden">
+        <div class="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-gray-200/50 dark:from-black/60 to-transparent pointer-events-none"></div>
+        <div class="blob right-[-10%] top-[-10%] w-[50vw] h-[50vw] bg-purple-600 opacity-10 dark:opacity-20 rotate-45"></div>
+
+        <div class="container mx-auto px-6 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-16">
+            <div class="reveal">
+                <h2 class="font-bakbak text-4xl md:text-5xl uppercase mb-2 text-gradient-1">The Problem:</h2>
+                <h3 class="font-bakbak text-3xl md:text-4xl uppercase mb-16 text-gray-900 dark:text-white leading-tight">F&I owns profitability, but only at delivery</h3>
+
+                <div class="grid grid-cols-2 gap-3 md:gap-6">
+                    <!-- Card 1 -->
+                    <div class="problem-card bg-white dark:bg-transparent rounded-3xl p-4 md:p-8 flex flex-col items-start gap-4 group shadow-lg dark:shadow-none">
+                        <div class="icon-box w-10 h-10 md:w-14 md:h-14 bg-gray-100 dark:bg-white/10 rounded-2xl flex items-center justify-center text-primary text-xl md:text-2xl">
+                            <i class="fas fa-comment-slash"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <h4 class="font-bold text-base md:text-lg mb-2 text-gray-900 dark:text-white/90">Engagement Gap</h4>
+                            <p class="text-sm font-light text-gray-600 dark:text-gray-400">No post-sale engagement system</p>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="problem-card bg-white dark:bg-transparent rounded-3xl p-4 md:p-8 flex flex-col items-start gap-4 group shadow-lg dark:shadow-none">
+                        <div class="icon-box w-10 h-10 md:w-14 md:h-14 bg-gray-100 dark:bg-white/10 rounded-2xl flex items-center justify-center text-secondary text-xl md:text-2xl">
+                             <i class="fas fa-user-clock"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <h4 class="font-bold text-base md:text-lg mb-2 text-gray-900 dark:text-white/90">Silent Customers</h4>
+                            <p class="text-sm font-light text-gray-600 dark:text-gray-400">No automated follow-up</p>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="problem-card bg-white dark:bg-transparent rounded-3xl p-4 md:p-8 flex flex-col items-start gap-4 group shadow-lg dark:shadow-none">
+                        <div class="icon-box w-10 h-10 md:w-14 md:h-14 bg-gray-100 dark:bg-white/10 rounded-2xl flex items-center justify-center text-accent text-xl md:text-2xl">
+                            <i class="fas fa-eye-slash"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <h4 class="font-bold text-base md:text-lg mb-2 text-gray-900 dark:text-white/90">Blind Spots</h4>
+                            <p class="text-sm font-light text-gray-600 dark:text-gray-400">No visibility into declined products</p>
+                        </div>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="problem-card bg-white dark:bg-transparent rounded-3xl p-4 md:p-8 flex flex-col items-start gap-4 group shadow-lg dark:shadow-none">
+                        <div class="icon-box w-10 h-10 md:w-14 md:h-14 bg-gray-100 dark:bg-white/10 rounded-2xl flex items-center justify-center text-deep text-xl md:text-2xl">
+                             <i class="fas fa-handshake-slash"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <h4 class="font-bold text-base md:text-lg mb-2 text-gray-900 dark:text-white/90">Lost Territory</h4>
+                            <p class="text-sm font-light text-gray-600 dark:text-gray-400">Third parties step in after delivery</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Redesigned Image Card -->
+            <div class="relative flex flex-col justify-center items-center reveal delay-200">
+                <div class="relative w-full max-w-md rounded-[2.5rem] overflow-hidden shadow-2xl transform rotate-3 hover:rotate-0 transition-all duration-500 border border-gray-200 dark:border-white/10 group bg-gray-900 dark:bg-[#15171e]">
+                    <!-- Image Part (70%) -->
+                    <div class="relative h-64 md:h-96 w-full overflow-hidden">
+                         <img src="images/theproblem.jpg" alt="Dealership" class="object-cover h-full w-full group-hover:scale-110 transition-transform duration-700">
+                         <div class="absolute inset-0 bg-gradient-to-t from-gray-900 dark:from-[#15171e] to-transparent opacity-90"></div>
+                         <div class="absolute bottom-4 left-0 right-0 text-center">
+                             <span class="text-white/50 text-xs font-bold uppercase tracking-widest border border-white/10 px-3 py-1 rounded-full bg-black/20 backdrop-blur-sm">The Reality</span>
+                         </div>
+                    </div>
+                    <!-- Text Part (30%) -->
+                    <div class="p-8 text-center relative z-10 bg-gray-900 dark:bg-[#15171e]">
+                         <p class="text-xl md:text-3xl tracking-wide leading-tight mb-2 text-gray-300">
+                            F&I works for one hour.
+                         </p>
+                         <p class="text-xl md:text-3xl font-bold text-gradient-1">
+                            Ownership lasts for years.
+                         </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: SOLUTION (Updated) -->
+    <section id="solution" class="relative py-32 bg-white dark:bg-bgSec overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-white to-gray-100 dark:from-bgSec dark:to-black"></div>
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+                
+                <!-- Left: Visuals -->
+                <div class="lg:col-span-6 relative flex items-center justify-center min-h-[300px] lg:min-h-[500px] reveal order-2 lg:order-1">
+                    <div class="relative w-full max-w-md aspect-[9/12] rounded-[45px] overflow-hidden shadow-2xl border-4 border-gray-200 dark:border-white/10 z-20 bg-gray-100 dark:bg-gray-800 transform hover:scale-[1.02] transition-transform duration-500">
+                        <img src="images/EnterSentiFI.jpg" alt="App Interface" class="absolute inset-0 w-full h-full object-cover opacity-80" />
+                    </div>
+                </div>
+
+                <!-- Right: Content -->
+                <div class="lg:col-span-6 flex flex-col justify-center reveal delay-200 order-1 lg:order-2">
+                    <h2 class="font-bakbak text-5xl md:text-6xl uppercase mb-4 text-gradient-1">Enter Senti FI</h2>
+                    <p class="font-bakbak text-2xl md:text-3xl uppercase text-gray-900 dark:text-white mb-8">Retention engineering for F&I and Fixed Ops</p>
+                    
+                    <h3 class="text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest mb-6 text-sm">What Senti FI Does:</h3>
+                    
+                    <div class="space-y-6">
+                        <div class="flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded-full bg-primary/20 text-primary flex items-center justify-center shrink-0 mt-1"><i class="fas fa-check"></i></div>
+                            <p class="text-lg font-light text-gray-600 dark:text-gray-300">Re-engages customers once the sale is complete.</p>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded-full bg-secondary/20 text-secondary flex items-center justify-center shrink-0 mt-1"><i class="fas fa-check"></i></div>
+                            <p class="text-lg font-light text-gray-600 dark:text-gray-300">Recovers declined F&I products through post-sale education.</p>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded-full bg-accent/20 text-accent flex items-center justify-center shrink-0 mt-1"><i class="fas fa-check"></i></div>
+                            <p class="text-lg font-light text-gray-600 dark:text-gray-300">Keeps the dealership present throughout the ownership lifecycle.</p>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <div class="w-10 h-10 rounded-full bg-deep/20 text-deep flex items-center justify-center shrink-0 mt-1"><i class="fas fa-check"></i></div>
+                            <p class="text-lg font-light text-gray-600 dark:text-gray-300">Drives customers back to the dealer service drive.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Marketing Statement Banner (Floating outside box) -->
+            <div class="mt-40 text-center reveal relative z-10">
+                <!-- The "Box" with content (Clean floating text, no background box) -->
+                <div class="relative py-40 bg-transparent isolate z-10">
+                     <div class="absolute inset-0 network-bg opacity-20 dark:opacity-50 z-0 animate-pan"></div>
+                     <div class="relative z-10 animate-float">
+                         <p class="font-bakbak text-4xl md:text-6xl uppercase leading-tight text-gray-900 dark:text-white">
+                             This is not marketing.<br/>
+                             <span class="text-gradient-2 typewriter-effect">This is retention engineering.</span>
+                         </p>
+                         <p class="text-gray-600 dark:text-white/60 text-lg md:text-xl font-geist font-light tracking-wide mt-6 max-w-2xl mx-auto animate-pulse-slow">
+                             Built to protect revenue, relationships, and long-term loyalty.
+                         </p>
+                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: WHY NOW -->
+    <section id="why" class="relative py-32 bg-lightBase dark:bg-bgBase overflow-hidden">
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="text-center mb-24 reveal">
+                <h2 class="font-bakbak text-4xl md:text-6xl uppercase mb-4 text-gradient-2">Why Senti FI</h2>
+                <h2 class="font-bakbak text-4xl md:text-6xl uppercase text-gray-900 dark:text-white">Matters Right Now</h2>
+                <p class="mt-4 text-gray-500 text-xl font-light">- Because the market changed -</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="group relative bg-white dark:bg-[#222] border border-gray-200 dark:border-white/10 rounded-3xl p-8 hover:bg-gray-50 dark:hover:bg-[#2a2a2a] transition-all duration-300 hover:-translate-y-2 reveal shadow-lg dark:shadow-none">
+                    <div class="w-16 h-16 rounded-full bg-[#f29c4c] flex items-center justify-center mb-8 shadow-lg shadow-orange-500/20 text-white text-2xl"><i class="fas fa-chart-pie"></i></div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">Customers expect</h3>
+                    <p class="text-lg text-gray-600 dark:text-gray-400 font-light">Education and digital communication <span class="text-gray-900 dark:text-white font-medium">after delivery.</span></p>
+                </div>
+                <!-- Card 2 -->
+                <div class="group relative bg-white dark:bg-[#222] border border-gray-200 dark:border-white/10 rounded-3xl p-8 hover:bg-gray-50 dark:hover:bg-[#2a2a2a] transition-all duration-300 hover:-translate-y-2 reveal delay-100 shadow-lg dark:shadow-none">
+                    <div class="w-16 h-16 rounded-full bg-[#ea7964] flex items-center justify-center mb-8 shadow-lg shadow-red-500/20 text-white text-2xl"><i class="fas fa-coins"></i></div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">Third-party companies</h3>
+                    <p class="text-lg text-gray-600 dark:text-gray-400 font-light">Built businesses around <span class="text-gray-900 dark:text-white font-medium">dealership silence.</span></p>
+                </div>
+                <!-- Card 3 -->
+                <div class="group relative bg-white dark:bg-[#222] border border-gray-200 dark:border-white/10 rounded-3xl p-8 hover:bg-gray-50 dark:hover:bg-[#2a2a2a] transition-all duration-300 hover:-translate-y-2 reveal delay-200 shadow-lg dark:shadow-none">
+                    <div class="w-16 h-16 rounded-full bg-[#e3657b] flex items-center justify-center mb-8 shadow-lg shadow-pink-500/20 text-white text-2xl"><i class="fas fa-wifi"></i></div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">Dealerships need tools</h3>
+                    <p class="text-lg text-gray-600 dark:text-gray-400 font-light">To stay connected and <span class="text-gray-900 dark:text-white font-medium">competitive.</span></p>
+                </div>
+            </div>
+
+            <div class="mt-20 text-center reveal">
+                 <h3 class="font-bakbak text-4xl md:text-5xl uppercase tracking-wider text-gray-900 dark:text-white">Senti FI Ends That Silence.</h3>
+            </div>
+        </div>
+    </section>
+    
+    <!-- SECTION 6: PROMISE (New & Redesigned) -->
+    <section class="relative py-32 bg-gray-100 dark:bg-bgDarker overflow-hidden">
+         <!-- Background Blobs Animated -->
+         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-4xl opacity-10 dark:opacity-20 pointer-events-none">
+            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary rounded-full mix-blend-screen filter blur-[100px] animate-blob"></div>
+            <div class="absolute top-1/4 right-1/4 w-96 h-96 bg-deep rounded-full mix-blend-screen filter blur-[100px] animate-blob animation-delay-2000"></div>
+         </div>
+
+         <div class="container mx-auto px-6 relative z-10">
+             <div class="max-w-5xl mx-auto reveal">
+                 <!-- The Glowing Card Container (Permanent Glow Border) -->
+                 <div class="relative group rounded-[3rem] p-[3px] bg-gradient-to-br from-primary via-accent to-deep transition-all duration-1000 shadow-2xl">
+                    
+                    <!-- Card Content -->
+                    <div class="relative bg-white dark:bg-bgSec rounded-[2.9rem] p-12 md:p-20 overflow-hidden">
+                        <!-- Image Background Zoom Interaction -->
+                        <div class="absolute inset-0 z-0">
+                            <img src="images/SentiFIPromise.jpg" 
+                                 class="w-full h-full object-cover opacity-80 dark:opacity-80 group-hover:opacity-30 dark:group-hover:opacity-90 group-hover:scale-110 transition-all duration-[2s] ease-in-out" 
+                                 alt="Senti FI Promise Background">
+                            <div class="absolute inset-0 bg-gradient-to-b from-white/90 via-white/80 to-white/70 dark:from-bgSec dark:via-bgSec/60 dark:to-bgSec/80"></div>
+                        </div>
+
+                        <!-- Text Content -->
+                        <div class="relative z-10 text-center">
+                            <span class="inline-block py-1 px-3 rounded-full bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-primary text-xs font-bold uppercase tracking-[0.2em] mb-8 shadow-[0_0_15px_rgba(249,186,61,0.3)]">The Senti FI Promise</span>
+                            
+                            <h2 class="font-bakbak text-4xl md:text-6xl text-gray-900 dark:text-white mb-8 uppercase leading-[0.9]">
+                                Turning Finance into a <br>
+                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-gray-700 via-gray-500 to-gray-400 dark:from-white dark:via-gray-200 dark:to-gray-500 group-hover:text-gradient-1 transition-all duration-500">Long-Term Growth Engine</span>
+                            </h2>
+
+                            <p class="text-xl text-gray-600 dark:text-gray-400 font-light leading-relaxed max-w-3xl mx-auto mb-12">
+                                Dealerships invest heavily to acquire customers, yet most systems stop at delivery. We extend the relationship beyond the sale by combining <span class="text-gray-900 dark:text-white font-medium">education, engagement, and AI automation</span> into one seamless platform.
+                            </p>
+
+                            <button class="js-open-modal relative inline-flex group/btn items-center justify-center px-12 py-6 overflow-hidden font-bold text-white rounded-full btn-gradient-border shadow-xl dark:shadow-none">
+                                <span class="absolute w-0 h-0 transition-all duration-500 ease-out bg-gradient-to-r from-primary to-accent rounded-full group-hover/btn:w-full group-hover/btn:h-56 opacity-20"></span>
+                                <span class="relative flex items-center gap-4 text-xl tracking-widest uppercase font-bakbak">
+                                    Book a call <i class="fas fa-arrow-right group-hover/btn:translate-x-2 transition-transform"></i>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                 </div>
+             </div>
+         </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-12 border-t border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-black text-center text-gray-500 font-light text-sm">
+        <div class="flex justify-center mb-8">
+            <a href="#hero" class="w-12 h-12 rounded-full border border-gray-300 dark:border-white/10 flex items-center justify-center text-gray-700 dark:text-white hover:text-primary hover:border-primary transition-colors" aria-label="Volver arriba">
+                <i class="fas fa-chevron-up"></i>
+            </a>
+        </div>
+        <p>© 2026 Senti FI. All rights reserved.</p>
+    </footer>
+
+    <!-- Logic Script -->
+    <script>
+        (function() {
+            if (window.jQuery) return;
+            document.addEventListener('DOMContentLoaded', function() {
+                const loader = document.getElementById('loader');
+                if (loader) {
+                    setTimeout(() => {
+                        loader.style.opacity = '0';
+                        loader.style.visibility = 'hidden';
+                    }, 1500);
+                }
+
+                const modal = document.getElementById('contact-modal');
+                const openButtons = document.querySelectorAll('.js-open-modal');
+                const closeButtons = document.querySelectorAll('.close-modal-btn, .modal-overlay');
+
+                if (modal) {
+                    openButtons.forEach(btn => {
+                        btn.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            modal.classList.remove('hidden');
+                            modal.classList.add('flex');
+                            setTimeout(() => {
+                                const container = modal.querySelector('.modal-container');
+                                const overlay = modal.querySelector('.modal-overlay');
+                                if (container) container.classList.remove('opacity-0', 'scale-95');
+                                if (overlay) overlay.classList.remove('opacity-0');
+                            }, 10);
+                        });
+                    });
+                    closeButtons.forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const container = modal.querySelector('.modal-container');
+                            const overlay = modal.querySelector('.modal-overlay');
+                            if (container) container.classList.add('opacity-0', 'scale-95');
+                            if (overlay) overlay.classList.add('opacity-0');
+                            setTimeout(() => {
+                                modal.classList.add('hidden');
+                                modal.classList.remove('flex');
+                            }, 500);
+                        });
+                    });
+                }
+            });
+        })();
+    </script>
+    <script>
+        $(document).ready(function() {
+            // --- DARK MODE TOGGLE (Default Dark) ---
+            const $html = $('html');
+            const $toggles = $('#theme-toggle, #mobile-theme-toggle');
+            
+            // Check local storage - Default to DARK if not set
+            if (localStorage.theme === 'light') {
+                $html.removeClass('dark');
+            } else {
+                $html.addClass('dark');
+            }
+
+            $toggles.click(function() {
+                if ($html.hasClass('dark')) {
+                    $html.removeClass('dark');
+                    localStorage.theme = 'light';
+                } else {
+                    $html.addClass('dark');
+                    localStorage.theme = 'dark';
+                }
+            });
+
+            // --- LOADER ---
+            setTimeout(function() {
+                $('#loader').css('opacity', '0');
+                setTimeout(function() {
+                    $('#loader').css('visibility', 'hidden');
+                    $('#hero .reveal').addClass('active');
+                }, 800);
+            }, 1500);
+
+            // --- NAVBAR ---
+            const $navbar = $('#navbar');
+            $(window).scroll(function() {
+                if ($(this).scrollTop() > 50) {
+                    $navbar.addClass('shadow-lg h-[72px]').removeClass('h-[80px]');
+                } else {
+                    $navbar.removeClass('shadow-lg h-[72px]').addClass('h-[80px]');
+                }
+            });
+
+            // --- ACTIVE MENU (SCROLL SPY) ---
+            const $menuLinks = $('#navbar a[href^="#"], #mobile-menu a[href^="#"]');
+            const sectionIds = [...new Set($menuLinks.map(function() {
+                return $(this).attr('href');
+            }).get().filter(id => id && id !== '#'))];
+
+            function setActiveLink(id) {
+                $menuLinks.removeClass('text-primary nav-active font-bold');
+                $menuLinks.filter('[href="' + id + '"]').addClass('text-primary nav-active font-bold');
+            }
+
+            const menuObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        setActiveLink('#' + entry.target.id);
+                    }
+                });
+            }, { rootMargin: '-40% 0px -50% 0px', threshold: 0.01 });
+
+            sectionIds.forEach(id => {
+                const el = document.querySelector(id);
+                if (el) menuObserver.observe(el);
+            });
+
+            // --- SMOOTH SCROLL ---
+            $('a[href^="#"]').on('click', function(event) {
+                var target = $(this.getAttribute('href'));
+                if (target.length) {
+                    event.preventDefault();
+                    setActiveLink(this.getAttribute('href'));
+                    $('html, body').stop().animate({
+                        scrollTop: target.offset().top - 80
+                    }, 800, 'linear');
+                }
+            });
+
+            // --- COUNTERS ---
+            let counted = false;
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        if (entry.target.id === 'stats' && !counted) {
+                            $('.counter').each(function() {
+                                var $this = $(this), countTo = $this.attr('data-target');
+                                $({ countNum: $this.text() }).animate({ countNum: countTo }, {
+                                    duration: 2500, easing: 'linear',
+                                    step: function() { $this.text(Math.floor(this.countNum)); },
+                                    complete: function() { $this.text(this.countNum); }
+                                });
+                            });
+                            counted = true;
+                        }
+                        if(!entry.target.id) observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            $('.reveal, #stats').each(function() { observer.observe(this); });
+
+            // --- AUTO ANIMATION FOR PROBLEM CARDS ---
+            const $problemCards = $('.problem-card');
+            let currentCardIndex = 0;
+
+            function cycleCards() {
+                $problemCards.removeClass('active-card');
+                $problemCards.eq(currentCardIndex).addClass('active-card');
+                currentCardIndex = (currentCardIndex + 1) % $problemCards.length;
+            }
+
+            // Start auto-cycle every 2 seconds
+            setInterval(cycleCards, 2000);
+
+            // --- MODAL ---
+            const $modal = $('#contact-modal');
+            $('.js-open-modal').click(function(e) {
+                e.preventDefault();
+                $modal.removeClass('hidden').addClass('flex');
+                setTimeout(() => { $modal.find('.modal-container').removeClass('opacity-0 scale-95').addClass('scale-100'); $modal.find('.modal-overlay').removeClass('opacity-0'); }, 10);
+            });
+            $('.close-modal-btn, .modal-overlay').click(function() {
+                $modal.find('.modal-container').addClass('opacity-0 scale-95');
+                $modal.find('.modal-overlay').addClass('opacity-0');
+                setTimeout(() => { $modal.addClass('hidden').removeClass('flex'); }, 500);
+            });
+
+            // --- FORM SUBMIT (Formspree AJAX) ---
+            $('#contact-form').on('submit', function(e) {
+                e.preventDefault();
+                const $form = $(this);
+                const $status = $('#form-status');
+                const $fields = $('#form-fields');
+                const $success = $('#form-success');
+                const $submit = $('#form-submit-btn');
+                const isSuccessState = $form.attr('data-state') === 'success';
+
+                if (isSuccessState) {
+                    $form.attr('data-state', 'idle');
+                    $fields.removeClass('hidden');
+                    $success.addClass('hidden');
+                    $status.addClass('hidden').text('');
+                    $submit.removeAttr('formnovalidate');
+                    $submit.find('span').html('Send & schedule <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>');
+                    return;
+                }
+
+                $status.removeClass('hidden text-red-600 dark:text-red-400').addClass('text-green-600 dark:text-green-400');
+                $status.text('Sending...');
+
+                $.ajax({
+                    url: $form.attr('action'),
+                    method: $form.attr('method'),
+                    data: $form.serialize(),
+                    dataType: 'json'
+                }).done(function() {
+                    $form[0].reset();
+                    $form.attr('data-state', 'success');
+                    $fields.addClass('hidden');
+                    $status.addClass('hidden').text('');
+                    $success.removeClass('hidden');
+                    $submit.attr('formnovalidate', 'formnovalidate');
+                    $submit.find('span').html('Send another message <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>');
+                }).fail(function() {
+                    $status.removeClass('text-green-600 dark:text-green-400').addClass('text-red-600 dark:text-red-400');
+                    $status.text('Something went wrong. Please try again.');
+                });
+            });
+
+            // --- MOBILE MENU ---
+            $('#mobile-menu-btn').click(function() {
+                $('#mobile-menu').slideToggle(300).css('display', 'flex');
+                $(this).find('i').toggleClass('fa-bars fa-times');
+            });
+            $('.mobile-link').click(function() { $('#mobile-menu').slideUp(); });
+        });
+    </script>
+</body>
+</html>
